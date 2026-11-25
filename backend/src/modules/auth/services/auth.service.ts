@@ -255,4 +255,72 @@ export class AuthService {
     });
     await tokenRepository.save(tokenEntity);
   }
+  async refresh(refreshToken: string): Promise<ITokens> {
+    if (!refreshToken) {
+      throw new UnauthorizedException('Refresh token is required');
+    }
+
+    let payload: { userId: number; username: string; role: any; jti: string };
+    try {
+      payload = this.jwtService.verify(refreshToken, {
+        secret: this.envService.jwtRefreshSecret,
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    return this.entityManager.transaction(async (manager) => {
+      const tokenRepo = manager.getRepository(TokenEntity);
+
+      const existingToken = await tokenRepo.findOne({
+        where: { jti: payload.jti, refreshToken, isBlocked: false },
+        relations: ['user'],
+      });
+
+      if (
+        !existingToken ||
+        !existingToken.user ||
+        existingToken.refreshTokenExpiresAt < new Date()
+      ) {
+        throw new UnauthorizedException('Refresh token is invalid or expired');
+      }
+
+      const user = existingToken.user;
+      if (!user.isActive || user.isBanned) {
+        throw new UnauthorizedException('User account is deactivated or banned');
+      }
+
+      await tokenRepo.update(existingToken.id, { isBlocked: true });
+
+      const newJti = Math.random().toString(36).substring(2);
+      const newPayload = {
+        userId: user.id,
+        username: user.username,
+        role: user.role,
+        jti: newJti,
+      };
+
+      const newAccessToken = this.jwtService.sign(newPayload, {
+        secret: this.envService.jwtAccessSecret,
+        expiresIn: this.envService.accessTokenExpirationTime,
+      });
+
+      const newRefreshToken = this.jwtService.sign(newPayload, {
+        secret: this.envService.jwtRefreshSecret,
+        expiresIn: this.envService.refreshTokenExpirationTime,
+      });
+
+      await this.saveTokens(
+        manager,
+        user,
+        newAccessToken,
+        newRefreshToken,
+        this.envService.accessTokenExpirationTime,
+        this.envService.refreshTokenExpirationTime,
+        newJti,
+      );
+
+      return { accessToken: newAccessToken, refreshToken: newRefreshToken };
+    });
+  }
 }

@@ -35,7 +35,6 @@ const OrdersFilters = () => {
       getOrderFiltersFromSearchParams(searchParams)
     );
 
-
     const debounceTimersRef = useRef<
       Partial<Record<keyof IOrderFilters, ReturnType<typeof setTimeout>>>
     >({});
@@ -50,6 +49,32 @@ const OrdersFilters = () => {
     }, []);
 
 
+    useEffect(() => {
+        const filtersFromUrl = getOrderFiltersFromSearchParams(searchParams);
+        const activeTimers = debounceTimersRef.current;
+        const activeKeys = Object.keys(activeTimers) as Array<keyof IOrderFilters>;
+
+        if (activeKeys.length === 0) {
+            committedFiltersRef.current = filtersFromUrl;
+            setLocalFilters(filtersFromUrl);
+            return;
+        }
+
+        const nextCommitted: Record<string, unknown> = { ...filtersFromUrl };
+        for (const key of activeKeys) {
+            nextCommitted[key] = committedFiltersRef.current[key];
+        }
+        committedFiltersRef.current = nextCommitted as IOrderFilters;
+
+        setLocalFilters((prev) => {
+            const merged: Record<string, unknown> = { ...filtersFromUrl };
+            for (const key of activeKeys) {
+                merged[key] = prev[key];
+            }
+            return merged as IOrderFilters;
+        });
+    }, [searchParams]);
+
     const applyFilterToUrl = (key: keyof IOrderFilters, rawValue: string) => {
         const cleanValue = rawValue.trim();
 
@@ -57,7 +82,6 @@ const OrdersFilters = () => {
             ...committedFiltersRef.current,
             [key]: key === "onlyMine" ? (cleanValue === "true" ? "true" : "") : cleanValue,
         };
-
 
         const nextParams = new URLSearchParams(window.location.search);
 
@@ -81,9 +105,8 @@ const OrdersFilters = () => {
         }
 
         nextParams.set("page", "1");
-        setSearchParams(nextParams, { replace: true });
+        setSearchParams(nextParams);
     };
-
 
     const handleTextFilterChange = (key: keyof IOrderFilters, value: string) => {
         setLocalFilters((prev) => ({ ...prev, [key]: value }));
@@ -97,7 +120,6 @@ const OrdersFilters = () => {
             applyFilterToUrl(key, value);
         }, 500);
     };
-
 
     const handleImmediateFilterChange = (key: keyof IOrderFilters, value: string) => {
         if (debounceTimersRef.current[key]) {
@@ -122,7 +144,7 @@ const OrdersFilters = () => {
         cleanParams.set("page", "1");
         cleanParams.set("limit", "25");
 
-        setSearchParams(cleanParams, { replace: true });
+        setSearchParams(cleanParams);
     };
 
     const handleRefresh = () => {

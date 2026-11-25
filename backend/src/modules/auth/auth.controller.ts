@@ -46,4 +46,9 @@ export class AuthController {
   async getMe(@Req() req: userRequestInterface.UserRequest) {
     return await this.authService.getMe(req.user!);
   }
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  async refresh(@Body('refreshToken') refreshToken: string) {
+    return await this.authService.refresh(refreshToken);
+  }
 }
