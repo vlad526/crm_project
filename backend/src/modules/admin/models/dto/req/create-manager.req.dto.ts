@@ -12,7 +12,7 @@ import { TransformHelper } from '../../../../../common/helpers/trim.helper';
 export class CreateManagerReqDto {
   @ApiProperty({ example: 'manager@gmail.com' })
   @IsEmail()
-  @MaxLength(320)
+  @MaxLength(100)
   @Transform(TransformHelper.trim)
   email!: string;
 

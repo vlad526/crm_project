@@ -34,10 +34,12 @@ const editOrderSchema = Joi.object({
 
   age: Joi.number().integer().min(0).max(99).empty('').allow(null).optional(),
 
-  sum: Joi.number().min(0).empty('').allow(null).optional(),
+  sum: Joi.number().integer().min(0).max(2147483647).empty('').allow(null).optional().messages({ 'number.max': 'Sum must not exceed 2147483647' }),
 
   alreadyPaid: Joi.number()
+    .integer()
     .min(0)
+    .max(2147483647)
     .empty('')
     .allow(null)
     .optional()
@@ -73,6 +75,14 @@ const editOrderSchema = Joi.object({
     .messages({
       'any.only': `Course format must be one of: ${Object.values(FormatsEnum).join(', ')}`,
     }),
+
+  utm: Joi.string().max(100).allow(null, '').optional().messages({
+    'string.max': 'UTM must not exceed 100 characters',
+  }),
+
+  msg: Joi.string().max(100).allow(null, '').optional().messages({
+    'string.max': 'Message must not exceed 100 characters',
+  }),
 
   course_type: Joi.string()
     .valid(...Object.values(TypesEnum))

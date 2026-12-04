@@ -56,7 +56,17 @@ const OrdersFilters = () => {
 
         if (activeKeys.length === 0) {
             committedFiltersRef.current = filtersFromUrl;
-            setLocalFilters(filtersFromUrl);
+            setLocalFilters((prev) => {
+                const merged: Record<string, unknown> = { ...filtersFromUrl };
+                for (const key of Object.keys(ORDER_FILTER_KEYS) as Array<keyof typeof ORDER_FILTER_KEYS>) {
+                    const prevVal = String(prev[key] ?? "");
+                    const urlVal = String(filtersFromUrl[key] ?? "");
+                    if (prevVal.trim() === urlVal && prevVal !== urlVal) {
+                        merged[key] = prev[key];
+                    }
+                }
+                return merged as IOrderFilters;
+            });
             return;
         }
 

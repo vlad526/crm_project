@@ -17,6 +17,10 @@ import type {IFetchAllUsersResponse} from "../models/interfaces/IUser/IFetchAllU
 
 
 // Auth
+export const logoutRequest = async (): Promise<void> => {
+    await axiosInstance.post('/auth/logout');
+};
+
 export const loginRequest = async (data: ILoginData): Promise<ILoginResponse> => {
     const { data: res } = await axiosInstance.post<ILoginResponse>('/auth/login', data);
     return res;
@@ -39,7 +43,7 @@ export const getOrders = async (filters: IOrderFilters,): Promise<IOrdersRespons
     const { data } = await axiosInstance.get<IOrdersResponseModel>('/orders', {
         params: filters,
     });
-      return data;
+    return data;
 };
 
 export const updateOrders = async (id: string, payload: IUpdateOrder): Promise<IOrder> => {
@@ -125,4 +129,3 @@ export const getGroups = async () => {
     const { data: res } = await axiosInstance.get<IGroup[]>('/groups');
     return res;
 };
-

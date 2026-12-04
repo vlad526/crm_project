@@ -150,9 +150,8 @@ const adminSlice = createSlice({
       .addCase(addManager.pending, (state) => {
         state.error = null;
       })
-      .addCase(addManager.fulfilled, (state, action: PayloadAction<IUser>) => {
-        state.users.unshift(action.payload);
-        state.total += 1;
+      .addCase(addManager.fulfilled, (state) => {
+        state.error = null;
       })
       .addCase(addManager.rejected, (state, action) => {
         state.error = action.payload as string;

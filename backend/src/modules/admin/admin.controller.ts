@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   ClassSerializerInterceptor,
   Controller,
@@ -46,14 +47,22 @@ export class AdminController {
   }
   @Get('users')
   async getAllUsers(
-    @Query('page') page: number = 1,
-    @Query('limit') limit: number = 5,
+    @Query('page') page: string = '1',
+    @Query('limit') limit: string = '5',
   ): Promise<{
     users: UserWithStatsResDto[];
     total: number;
     stats: OrdersStatsDto;
   }> {
-    return this.adminService.getAllUsers(page, limit);
+    const parsedPage = Number(page);
+    const parsedLimit = Number(limit);
+    if (!Number.isInteger(parsedPage) || parsedPage < 1) {
+      throw new BadRequestException('page must be an integer >= 1');
+    }
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+      throw new BadRequestException('limit must be an integer between 1 and 100');
+    }
+    return this.adminService.getAllUsers(parsedPage, parsedLimit);
   }
   @Post(':id/activation-token')
   async activationToken(@Param('id', ParseIntPipe) id: number) {

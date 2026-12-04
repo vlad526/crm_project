@@ -176,11 +176,35 @@ export class AuthService {
       actionToken: null,
     });
 
+    await this.entityManager
+      .getRepository(TokenEntity)
+      .update({ userId: user.id, isBlocked: false }, { isBlocked: true });
+
     this.emailService
       .sendEmail(EmailTypeEnum.WELCOME, user.email, { name: user.name })
       .catch((err) => this.logger.error('Welcome email failed to send', err));
 
     return { message: 'Password recovery completed' };
+  }
+
+  async logout(authHeader?: string): Promise<{ message: string }> {
+    const token = authHeader?.replace(/^Bearer\s+/i, '').trim();
+    if (token) {
+      try {
+        const payload = this.jwtService.verify<{ jti?: string }>(token, {
+          secret: this.envService.jwtAccessSecret,
+          ignoreExpiration: true,
+        });
+        if (payload?.jti) {
+          await this.entityManager
+            .getRepository(TokenEntity)
+            .update({ jti: payload.jti }, { isBlocked: true });
+        }
+      } catch {
+        // ignore invalid token on logout
+      }
+    }
+    return { message: 'Logged out successfully' };
   }
 
   async getMe(user: Partial<UserEntity>): Promise<UserResDto> {
@@ -255,6 +279,7 @@ export class AuthService {
     });
     await tokenRepository.save(tokenEntity);
   }
+
   async refresh(refreshToken: string): Promise<ITokens> {
     if (!refreshToken) {
       throw new UnauthorizedException('Refresh token is required');
@@ -274,18 +299,23 @@ export class AuthService {
 
       const existingToken = await tokenRepo.findOne({
         where: { jti: payload.jti, refreshToken, isBlocked: false },
-        relations: ['user'],
+        lock: { mode: 'pessimistic_write' },
       });
 
       if (
         !existingToken ||
-        !existingToken.user ||
         existingToken.refreshTokenExpiresAt < new Date()
       ) {
         throw new UnauthorizedException('Refresh token is invalid or expired');
       }
 
-      const user = existingToken.user;
+      const user = await manager.getRepository(UserEntity).findOne({
+        where: { id: existingToken.userId },
+      });
+
+      if (!user) {
+        throw new UnauthorizedException('Refresh token is invalid or expired');
+      }
       if (!user.isActive || user.isBanned) {
         throw new UnauthorizedException('User account is deactivated or banned');
       }

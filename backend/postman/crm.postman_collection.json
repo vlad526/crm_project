@@ -1,8 +1,9 @@
 {
   "info": {
-    "_postman_id": "2c8d3072-7577-46c9-9431-51f49787b33a",
+    "_postman_id": "2df7f699-338e-4d66-8af2-ca13cd7ce7a2",
     "name": "CRM Programming School",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "42792831"
   },
   "item": [
     {
@@ -16,30 +17,52 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"login\": \"admin@gmail.com\",\n  \"password\": \"admin\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseURL}}/auth/login",
-              "host": ["{{baseURL}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "me",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/auth/me",
-              "host": ["{{baseURL}}"],
-              "path": ["auth", "me"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "activate",
@@ -49,14 +72,24 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"token\": \"your_activation_token\",\n  \"password\": \"newPassword123\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseURL}}/auth/activate",
-              "host": ["{{baseURL}}"],
-              "path": ["auth", "activate"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "auth",
+                "activate"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "recovery",
@@ -66,14 +99,79 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"token\": \"your_recovery_token\",\n  \"password\": \"newPassword123\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseURL}}/auth/recovery",
-              "host": ["{{baseURL}}"],
-              "path": ["auth", "recovery"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "auth",
+                "recovery"
+              ]
             }
-          }
+          },
+          "response": []
+        },
+        {
+          "name": "refresh",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/auth/refresh",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/auth/logout",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -85,121 +183,220 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/admin/users?page=1&limit=5",
-              "host": ["{{baseURL}}"],
-              "path": ["admin", "users"],
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
               "query": [
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "5" }
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
               ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "create manager",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"manager@example.com\",\n  \"name\": \"John\",\n  \"surname\": \"Doe\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseURL}}/admin/managers",
-              "host": ["{{baseURL}}"],
-              "path": ["admin", "managers"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "managers"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "activation token",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/admin/2/activation-token",
-              "host": ["{{baseURL}}"],
-              "path": ["admin", "2", "activation-token"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "2",
+                "activation-token"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "recovery token",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/admin/2/recovery-token",
-              "host": ["{{baseURL}}"],
-              "path": ["admin", "2", "recovery-token"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "2",
+                "recovery-token"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "ban manager",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "PATCH",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/admin/2/ban",
-              "host": ["{{baseURL}}"],
-              "path": ["admin", "2", "ban"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "2",
+                "ban"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "unban manager",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "PATCH",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/admin/2/unban",
-              "host": ["{{baseURL}}"],
-              "path": ["admin", "2", "unban"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "2",
+                "unban"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "orders stats",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/admin/orders/stats",
-              "host": ["{{baseURL}}"],
-              "path": ["admin", "orders", "stats"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "admin",
+                "orders",
+                "stats"
+              ]
             }
-          }
+          },
+          "response": []
         }
       ]
     },
@@ -211,57 +408,102 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/orders?page=1&limit=25",
-              "host": ["{{baseURL}}"],
-              "path": ["orders"],
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "orders"
+              ],
               "query": [
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "25" }
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
               ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "orders excel",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/orders/excel",
-              "host": ["{{baseURL}}"],
-              "path": ["orders", "excel"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "orders",
+                "excel"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "patch order",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "PATCH",
             "header": [],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"UpdatedName\",\n  \"status\": \"in_work\",\n  \"course\": \"FS\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseURL}}/orders/500",
-              "host": ["{{baseURL}}"],
-              "path": ["orders", "500"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "orders",
+                "500"
+              ]
             }
-          }
+          },
+          "response": []
         }
       ]
     },
@@ -273,37 +515,67 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/orders/500/comments",
-              "host": ["{{baseURL}}"],
-              "path": ["orders", "500", "comments"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "orders",
+                "500",
+                "comments"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "add comment to order",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"text\": \"Test comment\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseURL}}/orders/500/comments",
-              "host": ["{{baseURL}}"],
-              "path": ["orders", "500", "comments"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "orders",
+                "500",
+                "comments"
+              ]
             }
-          }
+          },
+          "response": []
         }
       ]
     },
@@ -315,37 +587,63 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseURL}}/groups",
-              "host": ["{{baseURL}}"],
-              "path": ["groups"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "groups"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "create group",
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"group-2026\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseURL}}/groups",
-              "host": ["{{baseURL}}"],
-              "path": ["groups"]
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "groups"
+              ]
             }
-          }
+          },
+          "response": []
         }
       ]
     }
@@ -357,6 +655,10 @@
     },
     {
       "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
       "value": ""
     }
   ]

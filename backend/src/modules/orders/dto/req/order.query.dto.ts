@@ -1,20 +1,30 @@
 import {
   IsBooleanString,
-  IsNumberString,
+  IsInt,
   IsOptional,
   IsString,
+  Matches,
+  Max,
+  Min,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class OrdersQueryDto {
   @IsOptional()
-  @IsNumberString()
-  page?: string;
+  @Type(() => Number)
+  @IsInt({ message: 'page must be an integer' })
+  @Min(1, { message: 'page must be greater than or equal to 1' })
+  page?: number;
 
   @IsOptional()
-  @IsNumberString()
-  limit?: string;
+  @Type(() => Number)
+  @IsInt({ message: 'limit must be an integer' })
+  @Min(1, { message: 'limit must be greater than or equal to 1' })
+  @Max(100, { message: 'limit must not exceed 100' })
+  limit?: number;
 
   @IsOptional()
+  @IsString()
   order?: string;
 
   @IsOptional()
@@ -38,11 +48,15 @@ export class OrdersQueryDto {
   age?: string;
 
   @IsOptional()
-  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'startDate must be a valid date in YYYY-MM-DD format',
+  })
   startDate?: string;
 
   @IsOptional()
-  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'endDate must be a valid date in YYYY-MM-DD format',
+  })
   endDate?: string;
 
   @IsOptional()

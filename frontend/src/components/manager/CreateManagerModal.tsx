@@ -1,6 +1,7 @@
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { useAppDispatch } from "../store/store.ts";
-import { addManager } from "../../slices/adminSlice.ts";
+import { addManager, fetchAllUsers } from "../../slices/adminSlice.ts";
+import { useSearchParams } from "react-router-dom";
 import type { FC } from "react";
 import type { IManager } from "../../models/interfaces/IManager/IManager.ts";
 import type { IApiError } from "../../models/interfaces/IError/IApiError.ts";
@@ -22,6 +23,7 @@ export const CreateManagerModal: FC<CreateManagerModalProps> = ({ isOpen, onClos
     } = useForm<IManager>();
 
     const dispatch = useAppDispatch();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const isApiError = (error: unknown): error is IApiError => {
         return (
@@ -42,6 +44,12 @@ export const CreateManagerModal: FC<CreateManagerModalProps> = ({ isOpen, onClos
             clearErrors('root');
 
             await dispatch(addManager(data)).unwrap();
+            const currentPage = Number(searchParams.get('page')) || 1;
+            if (currentPage !== 1) {
+                setSearchParams({ page: '1' });
+            } else {
+                await dispatch(fetchAllUsers({ page: 1, limit: 5 }));
+            }
             handleModalClose();
 
         } catch (err: unknown) {

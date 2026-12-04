@@ -39,6 +39,15 @@ export class AuthController {
     return await this.authService.recoveryUser(recoveryDto);
   }
 
+  @ApiOperation({ summary: 'Logout and revoke current session' })
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  async logout(@Req() req: userRequestInterface.UserRequest) {
+    return await this.authService.logout(req.headers.authorization);
+  }
+
   @ApiOperation({ summary: 'Get current user profile' })
   @ApiBearerAuth()
   @UseGuards(AuthGuard('jwt'))

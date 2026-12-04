@@ -43,7 +43,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ onSort, currentSort  }) => {
         dispatch(groupActions.fetchGroups());
     }, [dispatch]);
 
-    const { pageData, loading } = useAppSelector((state) => state.orderStoreSlice);
+    const { pageData, loading, error } = useAppSelector((state) => state.orderStoreSlice);
 
     const getSortArrow = (field: string) => {
         if (currentSort === field) return " ▲";
@@ -53,6 +53,14 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ onSort, currentSort  }) => {
 
     if (loading && !pageData) {
         return <div className="p-4 text-center">Loading orders...</div>;
+    }
+
+    if (error) {
+        return (
+          <div className="m-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-md text-center font-medium">
+              {error}
+          </div>
+        );
     }
 
     const orders: IOrder[] = pageData?.data ?? [];

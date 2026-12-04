@@ -53,7 +53,7 @@ export class UserEntity extends CreateUpdateModel {
   @Column({ type: 'timestamp', nullable: true })
   lastLogin: Date | null;
 
-  @Column({ type: 'varchar', length: 255, nullable: true, select: false })
+  @Column({ type: 'text', nullable: true, select: false })
   actionToken: string | null;
 
   @OneToMany(() => TokenEntity, (token: TokenEntity) => token.user)

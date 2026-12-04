@@ -94,16 +94,18 @@ export class UpdateOrderDto {
   @IsOptional()
   @Transform(emptyToNull)
   @ValidateIf((_, value) => value !== null && value !== undefined)
-  @IsNumber()
+  @IsInt()
   @Min(0)
+  @Max(2147483647)
   sum?: number | null;
 
   @ApiPropertyOptional()
   @IsOptional()
   @Transform(emptyToNull)
   @ValidateIf((_, value) => value !== null && value !== undefined)
-  @IsNumber()
+  @IsInt()
   @Min(0)
+  @Max(2147483647)
   alreadyPaid?: number | null;
 
   @ApiPropertyOptional()
@@ -115,9 +117,11 @@ export class UpdateOrderDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   utm?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   msg?: string;
 }

@@ -26,7 +26,7 @@ export const OrderRow: FC<OrderRowProps> = ({ order, onToggle }) => {
       <td className="px-3 py-2">{order.group?.name ?? ""}</td>
       <td className="px-3 py-2">
         {order.created_at
-          ? new Date(order.created_at).toLocaleDateString()
+          ? new Date(order.created_at).toLocaleDateString(undefined, { timeZone: "UTC" })
           : ""}
       </td>
       <td className="px-3 py-2">{order.manager?.name ?? ""}</td>

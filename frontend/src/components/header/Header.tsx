@@ -1,5 +1,6 @@
 import { useAppDispatch, useAppSelector } from "../store/store.ts";
 import { logout } from "../../slices/authSlice.ts";
+import { logoutRequest } from "../../services/api.service.tsx";
 import { fetchOrdersStats } from "../../slices/adminSlice.ts";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -26,7 +27,12 @@ export const Header = () => {
         navigate("/admin");
     };
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        try {
+            await logoutRequest();
+        } catch {
+            // ignore network/401 errors on logout
+        }
         dispatch(logout());
         navigate('/login');
     };

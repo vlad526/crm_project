@@ -13,6 +13,7 @@ import { StatusesEnum } from '../../../database/entities/enums/statuses.enum';
 import { OrdersMapper } from '../orders.mapper';
 import { PaginatedResponse } from '../../../common/type/pagination.type';
 import { parseOrder } from '../utils/order-query.util';
+import { OrderSortField } from '../../../database/entities/enums/order-sort-field.enum';
 import { OrderEntity } from '../../../database/entities/order.entity';
 import { UserEntity } from '../../../database/entities/user.entity';
 import {
@@ -53,21 +54,27 @@ export class OrdersService {
     queryBuilder.leftJoinAndSelect('order.group', 'group');
     queryBuilder.leftJoinAndSelect('order.manager', 'manager');
 
+    const escapeLike = (val: string) =>
+      val.replace(/[\\%_]/g, (match) => `\\${match}`);
+
     if (name)
-      queryBuilder.andWhere('LOWER(order.name) LIKE :name', {
-        name: `%${name.toLowerCase()}%`,
+      queryBuilder.andWhere("LOWER(order.name) LIKE :name ESCAPE '\\\\'", {
+        name: `%${escapeLike(name.toLowerCase())}%`,
       });
     if (surname)
-      queryBuilder.andWhere('LOWER(order.surname) LIKE :surname', {
-        surname: `%${surname.toLowerCase()}%`,
-      });
+      queryBuilder.andWhere(
+        "LOWER(order.surname) LIKE :surname ESCAPE '\\\\'",
+        {
+          surname: `%${escapeLike(surname.toLowerCase())}%`,
+        },
+      );
     if (email)
-      queryBuilder.andWhere('LOWER(order.email) LIKE :email', {
-        email: `%${email.toLowerCase()}%`,
+      queryBuilder.andWhere("LOWER(order.email) LIKE :email ESCAPE '\\\\'", {
+        email: `%${escapeLike(email.toLowerCase())}%`,
       });
     if (phone)
-      queryBuilder.andWhere('LOWER(order.phone) LIKE :phone', {
-        phone: `%${phone.toLowerCase()}%`,
+      queryBuilder.andWhere("LOWER(order.phone) LIKE :phone ESCAPE '\\\\'", {
+        phone: `%${escapeLike(phone.toLowerCase())}%`,
       });
 
     if (age !== undefined && age !== '') {
@@ -79,13 +86,39 @@ export class OrdersService {
       }
     }
 
+    const parseStrictDate = (dateStr: string, endOfDayFlag: boolean) => {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(
+        Date.UTC(
+          y,
+          m - 1,
+          d,
+          endOfDayFlag ? 23 : 0,
+          endOfDayFlag ? 59 : 0,
+          endOfDayFlag ? 59 : 0,
+          endOfDayFlag ? 999 : 0,
+        ),
+      );
+      if (
+        Number.isNaN(dt.getTime()) ||
+        dt.getUTCFullYear() !== y ||
+        dt.getUTCMonth() !== m - 1 ||
+        dt.getUTCDate() !== d
+      ) {
+        throw new BadRequestException(`Invalid date: ${dateStr}`);
+      }
+      return dt;
+    };
+
     if (startDate) {
-      queryBuilder.andWhere('order.created_at >= :startDate', { startDate });
+      const startOfDay = parseStrictDate(startDate, false);
+      queryBuilder.andWhere('order.created_at >= :startDate', {
+        startDate: startOfDay,
+      });
     }
 
     if (endDate) {
-      const endOfDay = new Date(endDate);
-      endOfDay.setHours(23, 59, 59, 999);
+      const endOfDay = parseStrictDate(endDate, true);
       queryBuilder.andWhere('order.created_at <= :endDate', {
         endDate: endOfDay,
       });
@@ -131,7 +164,13 @@ export class OrdersService {
     const queryBuilder = this.getFilteredObjects(query, userId);
 
     const { sortBy, sortOrder } = parseOrder(order);
-    queryBuilder.orderBy(`order.${sortBy}`, sortOrder);
+    const sortColumn =
+      sortBy === OrderSortField.GROUP
+        ? 'group.name'
+        : sortBy === OrderSortField.MANAGER
+          ? 'manager.name'
+          : `order.${sortBy}`;
+    queryBuilder.orderBy(sortColumn, sortOrder);
 
     if (sortBy !== 'id') {
       queryBuilder.addOrderBy('order.id', 'DESC');
@@ -292,18 +331,20 @@ export class OrdersService {
           }
         }
 
-        if (updateData.status === StatusesEnum.NEW) {
+        const isStatusNewOrEmpty =
+          updateData.status === StatusesEnum.NEW ||
+          updateData.status === null ||
+          (updateData.status as any) === '';
+
+        if (isStatusNewOrEmpty) {
           targetedOrder.manager = null as unknown as UserEntity;
-          targetedOrder.status = StatusesEnum.NEW;
-        } else {
+          targetedOrder.status =
+            updateData.status === StatusesEnum.NEW
+              ? StatusesEnum.NEW
+              : (null as unknown as StatusesEnum);
+        } else if (updateData.status !== undefined) {
           if (!targetedOrder.manager) {
             targetedOrder.manager = currentUser;
-          }
-          if (
-            !updateData.status &&
-            (!targetedOrder.status || targetedOrder.status === StatusesEnum.NEW)
-          ) {
-            updateData.status = StatusesEnum.INWORK;
           }
         }
 
@@ -363,7 +404,13 @@ export class OrdersService {
     const queryBuilder = this.getFilteredObjects(query, userId);
 
     const { sortBy, sortOrder } = parseOrder(query.order);
-    queryBuilder.orderBy(`order.${sortBy}`, sortOrder);
+    const sortColumn =
+      sortBy === OrderSortField.GROUP
+        ? 'group.name'
+        : sortBy === OrderSortField.MANAGER
+          ? 'manager.name'
+          : `order.${sortBy}`;
+    queryBuilder.orderBy(sortColumn, sortOrder);
     if (sortBy !== 'id') {
       queryBuilder.addOrderBy('order.id', 'DESC');
     }
@@ -404,7 +451,7 @@ export class OrdersService {
         status: order.status,
         group: order.group?.name || '',
         createdAt: order.created_at
-          ? new Date(order.created_at).toLocaleDateString()
+          ? new Date(order.created_at).toLocaleDateString(undefined, { timeZone: 'UTC' })
           : '',
         manager: order.manager?.surname || '',
       });

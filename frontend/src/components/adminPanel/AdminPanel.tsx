@@ -6,7 +6,7 @@ import { BackToOrdersButton } from "./BackToOrdersButton.tsx";
 
 export const AdminPanel = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { stats, users, loading } = useAppSelector((state) => state.adminStoreSlice);
+  const { stats, users, loading, error } = useAppSelector((state) => state.adminStoreSlice);
 
   if (loading && !users.length) {
     return <div className="text-center mt-10 text-gray-500 font-medium">Loading...</div>;
@@ -50,6 +50,12 @@ export const AdminPanel = () => {
       </div>
 
       <hr className="border-[#43a047] opacity-50 mb-8" />
+
+      {error && (
+        <div className="max-w-5xl mx-auto mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-md text-center font-medium">
+          {error}
+        </div>
+      )}
 
       <div className="max-w-5xl mx-auto space-y-4">
         {users?.length === 0 && !loading ? (
