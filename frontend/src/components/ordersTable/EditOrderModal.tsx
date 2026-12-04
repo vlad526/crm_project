@@ -503,7 +503,7 @@ export const EditOrderModal: FC<EditOrderModalProps> = ({
                       <Button
                         type="button"
                         onClick={handleClose}
-                        className="px-4 py-2 border hover:bg-gray-50 transition-colors"
+                        className="px-4 py-2 border bg-gray-400 hover:bg-gray-500 text-white transition-colors"
                       >
                           Close
                       </Button>
