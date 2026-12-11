@@ -19,10 +19,11 @@ import { ResponseOrderDto } from './dto/res/res.order.dto';
 import { OrdersQueryDto } from './dto/req/order.query.dto';
 import { CurrentUser } from '../../common/decorators/user.decorator';
 import { JoiValidationPipe } from '../../common/validators/joi-validation.pipe';
-import editOrderSchema from '../../common/validators/order.validator';
+
 import { UpdateOrderDto } from './dto/req/update.order.dto';
 import { UserEntity } from '../../database/entities/user.entity';
 import type { Response } from 'express';
+import { editOrderSchema } from '../../common/validators/order.validator';
 
 @UseGuards(AuthGuard('jwt'), RolesGuard)
 @ApiTags('Orders')
