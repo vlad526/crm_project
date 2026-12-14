@@ -21,9 +21,19 @@ export const editOrderSchema = Joi.object({
         'Please enter a valid phone number (up to 12 characters).',
     }),
   age: Joi.number().integer().min(0).max(99).allow(null),
-  sum: Joi.number().min(0).allow(null),
-  alreadyPaid: Joi.number()
+  sum: Joi.number()
+    .integer()
     .min(0)
+    .max(2147483647)
+    .allow(null)
+    .messages({
+      'number.integer': 'Sum must be an integer',
+      'number.max': 'Sum must not exceed 2147483647',
+    }),
+  alreadyPaid: Joi.number()
+    .integer()
+    .min(0)
+    .max(2147483647)
     .allow(null)
     .custom((value, helpers) => {
       if (value === null || value === undefined || value === 0) {
@@ -31,12 +41,14 @@ export const editOrderSchema = Joi.object({
       }
       const sum = helpers.state.ancestors[0]?.sum;
       if (sum === null || sum === undefined || Number(value) > Number(sum)) {
-        return helpers.error('number.max');
+        return helpers.error('any.custom');
       }
       return value;
     })
     .messages({
-      'number.max': 'Already paid cannot be greater than total sum',
+      'number.integer': 'Already paid must be an integer',
+      'number.max': 'Already paid must not exceed 2147483647',
+      'any.custom': 'Already paid cannot be greater than total sum',
     }),
   status: Joi.string()
     .valid(...Object.values(StatusesEnum))
