@@ -5,17 +5,15 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { UsersService } from '../../users/services/users.service';
 import { UsersRepository } from '../../../repository/services/users.repository';
 import { JwtService } from '@nestjs/jwt';
 import { EmailService } from '../../auth/services/email.service';
 import { CreateManagerReqDto } from '../models/dto/req/create-manager.req.dto';
 import { UserBaseResDto } from '../../users/models/dto/res/users-base-res';
-import process from 'node:process';
-
 import { IActionTokenPayload } from '../../auth/intefaces/IAction-token-payload.interface';
 import { EmailTypeEnum } from '../../../database/entities/enums/email-type.enum';
-
 import { UserResDto } from '../../users/models/dto/res/user.res.dto';
 import { OrdersStatsDto } from '../../orders/dto/req/order.stats.dto';
 import { OrdersService } from '../../orders/services/orders.service';
@@ -30,6 +28,7 @@ export class AdminService {
     private readonly jwtService: JwtService,
     private readonly emailService: EmailService,
     private readonly ordersService: OrdersService,
+    private readonly configService: ConfigService,
   ) {}
 
   async createManager(dto: CreateManagerReqDto): Promise<UserBaseResDto> {
@@ -88,7 +87,9 @@ export class AdminService {
     };
 
     const token = this.jwtService.sign(payload, { expiresIn: '30m' });
-    const link = `${process.env.APP_FRONT_URL}/auth/activate/${token}`;
+    const frontUrl =
+      this.configService.get<string>('app.frontUrl') || 'http://localhost:5173';
+    const link = `${frontUrl}/auth/activate/${token}`;
 
     await this.usersRepository.update(managerId, { actionToken: token });
 
@@ -131,7 +132,9 @@ export class AdminService {
     };
 
     const token = this.jwtService.sign(payload, { expiresIn: '30m' });
-    const link = `${process.env.APP_FRONT_URL}/auth/recovery/${token}`;
+    const frontUrl =
+      this.configService.get<string>('app.frontUrl') || 'http://localhost:5173';
+    const link = `${frontUrl}/auth/recovery/${token}`;
 
     await this.usersRepository.update(userId, { actionToken: token });
 

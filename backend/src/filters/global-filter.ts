@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
+import { QueryFailedError } from 'typeorm';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -38,8 +39,24 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       }
 
       this.logger.warn(`[${httpStatus}] ${path} - ${messages.join(', ')}`);
-    } else {
+    } else if (exception instanceof QueryFailedError) {
+      const driverError = (
+        exception as QueryFailedError & {
+          driverError?: { code?: string; errno?: number };
+        }
+      ).driverError;
 
+      if (
+        driverError?.code === 'ER_DUP_ENTRY' ||
+        driverError?.errno === 1062
+      ) {
+        httpStatus = HttpStatus.CONFLICT;
+        messages = ['Resource with this unique value already exists'];
+        this.logger.warn(`[409] ${path} - Duplicate entry`);
+      } else {
+        this.logger.error(`[500] ${path} - DB EXCEPTION:`, exception);
+      }
+    } else {
       this.logger.error(`[500] ${path} - GLOBAL EXCEPTION:`, exception);
     }
 

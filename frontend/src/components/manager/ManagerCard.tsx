@@ -3,7 +3,7 @@ import type { IUser } from "../../models/interfaces/IUser/IUser.ts";
 import { useAppDispatch, useAppSelector } from "../store/store.ts";
 import { adminActions } from "../../slices/adminSlice.ts";
 import { toast } from "react-hot-toast";
-import type { IApiError } from "../../models/interfaces/IError/IApiError.ts";
+import { getErrorMessage } from "../../utils/mapError.ts";
 
 type State = {
     user: IUser;
@@ -44,6 +44,7 @@ export const ManagerCard: FC<State> = ({ user }) => {
                 return;
             }
         } catch {
+            // fallback below
         }
         fallbackCopyToClipboard(text);
     };
@@ -79,21 +80,7 @@ export const ManagerCard: FC<State> = ({ user }) => {
                     }
                 }
             } catch (err: unknown) {
-                let errorMessage = "Failed to copy link";
-                if (
-                  typeof err === "object" &&
-                  err !== null &&
-                  ("message" in err || "statusCode" in err)
-                ) {
-                    const apiErr = err as IApiError;
-                    errorMessage = Array.isArray(apiErr.message)
-                      ? apiErr.message[0]
-                      : apiErr.message || errorMessage;
-                } else if (typeof err === "string") {
-                    errorMessage = err;
-                }
-
-                toast.error(errorMessage);
+                toast.error(getErrorMessage(err, "Failed to copy link"));
                 setCopyStep("idle");
             } finally {
                 setIsActionLoading(false);
@@ -110,20 +97,7 @@ export const ManagerCard: FC<State> = ({ user }) => {
             await dispatch(adminActions.toggleUserBan({ userId, action })).unwrap();
             toast.success(action === "ban" ? "Manager banned" : "Manager unbanned");
         } catch (err: unknown) {
-            let errorMessage = `Failed to ${action} manager`;
-            if (
-              typeof err === "object" &&
-              err !== null &&
-              ("message" in err || "statusCode" in err)
-            ) {
-                const apiErr = err as IApiError;
-                errorMessage = Array.isArray(apiErr.message)
-                  ? apiErr.message[0]
-                  : apiErr.message || errorMessage;
-            } else if (typeof err === "string") {
-                errorMessage = err;
-            }
-            toast.error(errorMessage);
+            toast.error(getErrorMessage(err, `Failed to ${action} manager`));
         } finally {
             setIsBanLoading(false);
         }
@@ -140,13 +114,13 @@ export const ManagerCard: FC<State> = ({ user }) => {
                   <p className="font-bold">id: {user.id}</p>
                   {isSelf && (
                     <span className="bg-blue-500 text-white text-[10px] px-2 py-0.5 rounded-full uppercase">
-                            You
-                        </span>
+                        You
+                    </span>
                   )}
                   {isBanned && (
                     <span className="bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full uppercase font-semibold">
-                            Banned
-                        </span>
+                        Banned
+                    </span>
                   )}
               </div>
 
@@ -162,8 +136,8 @@ export const ManagerCard: FC<State> = ({ user }) => {
                           : "text-red-600 font-medium"
                     }
                   >
-                        {String(isActive)}
-                    </span>
+                      {String(isActive)}
+                  </span>
               </p>
               <p>
                   is_banned:{" "}
@@ -174,8 +148,8 @@ export const ManagerCard: FC<State> = ({ user }) => {
                           : "text-green-600 font-medium"
                     }
                   >
-                        {String(isBanned)}
-                    </span>
+                      {String(isBanned)}
+                  </span>
               </p>
 
               <p>
@@ -191,38 +165,38 @@ export const ManagerCard: FC<State> = ({ user }) => {
                   <p>
                       Total:{" "}
                       <span className="font-semibold text-gray-800">
-                            {user.stats?.total || 0}
-                        </span>
+                          {user.stats?.total || 0}
+                      </span>
                   </p>
                   <p>
                       Agree:{" "}
                       <span className="font-semibold text-gray-800">
-                            {user.stats?.agree || 0}
-                        </span>
+                          {user.stats?.agree || 0}
+                      </span>
                   </p>
                   <p>
                       In work:{" "}
                       <span className="font-semibold text-gray-800">
-                            {user.stats?.in_work || 0}
-                        </span>
+                          {user.stats?.in_work || 0}
+                      </span>
                   </p>
                   <p>
                       Disagree:{" "}
                       <span className="font-semibold text-gray-800">
-                            {user.stats?.disagree || 0}
-                        </span>
+                          {user.stats?.disagree || 0}
+                      </span>
                   </p>
                   <p>
                       Dubbing:{" "}
                       <span className="font-semibold text-gray-800">
-                            {user.stats?.dubbing || 0}
-                        </span>
+                          {user.stats?.dubbing || 0}
+                      </span>
                   </p>
                   <p>
                       New:{" "}
                       <span className="font-semibold text-gray-800">
-                            {user.stats?.new || 0}
-                        </span>
+                          {user.stats?.new || 0}
+                      </span>
                   </p>
               </div>
 

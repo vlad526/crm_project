@@ -1,8 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 import { InjectEntityManager } from '@nestjs/typeorm';
 import { UserEntity } from '../../../database/entities/user.entity';
@@ -10,6 +6,7 @@ import { CreateCommentDto } from '../models/create-comment.dto';
 import { CommentEntity } from '../../../database/entities/comment.entity';
 import { OrderEntity } from '../../../database/entities/order.entity';
 import { StatusesEnum } from '../../../database/entities/enums/statuses.enum';
+import { assertOrderAccess } from '../../../common/helpers/order-access.helper';
 
 @Injectable()
 export class CommentsService {
@@ -40,15 +37,13 @@ export class CommentsService {
           throw new NotFoundException(`Order with ID ${orderId} was not found`);
         }
 
-        if (targetOrder.manager) {
-          const isOwner =
-            Number(targetOrder.manager.id) === Number(currentUser.id);
-          if (!isOwner) {
-            throw new ForbiddenException(
-              'This application is already assigned to another manager. Only the assigned manager can comment on it.',
-            );
-          }
-        } else {
+        assertOrderAccess(
+          targetOrder,
+          currentUser,
+          'This application is already assigned to another manager. Only the assigned manager can comment on it.',
+        );
+
+        if (!targetOrder.manager) {
           targetOrder.manager = currentUser;
         }
 

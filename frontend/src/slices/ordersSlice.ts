@@ -18,6 +18,7 @@ type OrderSliceType = {
   filters: IOrderFilters;
   order: string | null;
   isExporting: boolean;
+  currentRequestId: string | null;
 };
 
 const initOrdersSliceState: OrderSliceType = {
@@ -27,17 +28,18 @@ const initOrdersSliceState: OrderSliceType = {
   filters: { page: "1", limit: "25" },
   order: null,
   isExporting: false,
+  currentRequestId: null,
 };
 
 export const loadOrders = createAsyncThunk<
   IOrdersResponseModel,
   IOrderFilters,
   { rejectValue: string }
->("orders/loadOrders", async (filters, { rejectWithValue }) => {
+>("orders/loadOrders", async (filters, { rejectWithValue, signal }) => {
   try {
-    return await getOrders(filters);
+    return await getOrders(filters, signal);
   } catch (error) {
-    return rejectWithValue(getErrorMessage(error));
+    return rejectWithValue(getErrorMessage(error, "Failed to load orders"));
   }
 });
 
@@ -49,7 +51,7 @@ export const loadUpdateOrder = createAsyncThunk<
   try {
     return await updateOrders(id, payload);
   } catch (error) {
-    return rejectWithValue(getErrorMessage(error));
+    return rejectWithValue(getErrorMessage(error, "Failed to update order"));
   }
 });
 
@@ -61,7 +63,7 @@ export const exportOrders = createAsyncThunk<
   try {
     return await exportOrdersToExcel(filters);
   } catch (error) {
-    return rejectWithValue(getErrorMessage(error));
+    return rejectWithValue(getErrorMessage(error, "Failed to export orders"));
   }
 });
 
@@ -71,15 +73,20 @@ const ordersSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(loadOrders.pending, (state) => {
+      .addCase(loadOrders.pending, (state, action) => {
         state.loading = true;
         state.error = null;
+        state.currentRequestId = action.meta.requestId;
       })
       .addCase(loadOrders.fulfilled, (state, action) => {
+        if (state.currentRequestId !== action.meta.requestId) return;
         state.loading = false;
         state.pageData = action.payload;
       })
       .addCase(loadOrders.rejected, (state, action) => {
+        if (state.currentRequestId !== action.meta.requestId || action.meta.aborted) {
+          return;
+        }
         state.loading = false;
         state.pageData = null;
         state.error = action.payload ?? "Failed to load orders";

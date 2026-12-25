@@ -4,7 +4,7 @@ import { addManager, fetchAllUsers } from "../../slices/adminSlice.ts";
 import { useSearchParams } from "react-router-dom";
 import type { FC } from "react";
 import type { IManager } from "../../models/interfaces/IManager/IManager.ts";
-import type { IApiError } from "../../models/interfaces/IError/IApiError.ts";
+import { getErrorMessage } from "../../utils/mapError.ts";
 
 interface CreateManagerModalProps {
     isOpen: boolean;
@@ -12,26 +12,17 @@ interface CreateManagerModalProps {
 }
 
 export const CreateManagerModal: FC<CreateManagerModalProps> = ({ isOpen, onClose }) => {
-
     const {
         register,
         handleSubmit,
         reset,
         setError,
         clearErrors,
-        formState: { errors, isSubmitting }
+        formState: { errors, isSubmitting },
     } = useForm<IManager>();
 
     const dispatch = useAppDispatch();
     const [searchParams, setSearchParams] = useSearchParams();
-
-    const isApiError = (error: unknown): error is IApiError => {
-        return (
-          typeof error === 'object' &&
-          error !== null &&
-          ('message' in error || 'statusCode' in error)
-        );
-    };
 
     const handleModalClose = () => {
         reset();
@@ -41,27 +32,20 @@ export const CreateManagerModal: FC<CreateManagerModalProps> = ({ isOpen, onClos
 
     const onSubmit: SubmitHandler<IManager> = async (data) => {
         try {
-            clearErrors('root');
+            clearErrors("root");
 
             await dispatch(addManager(data)).unwrap();
-            const currentPage = Number(searchParams.get('page')) || 1;
+            const currentPage = Number(searchParams.get("page")) || 1;
             if (currentPage !== 1) {
-                setSearchParams({ page: '1' });
+                setSearchParams({ page: "1" });
             } else {
                 await dispatch(fetchAllUsers({ page: 1, limit: 5 }));
             }
             handleModalClose();
-
         } catch (err: unknown) {
-            let errorMessage = "Failed to create manager";
-
-            if (isApiError(err)) {
-                errorMessage = Array.isArray(err.message) ? err.message[0] : (err.message || errorMessage);
-            } else if (typeof err === 'string') {
-                errorMessage = err;
-            }
-
-            setError("root", { message: errorMessage });
+            setError("root", {
+                message: getErrorMessage(err, "Failed to create manager"),
+            });
         }
     };
 
@@ -77,7 +61,6 @@ export const CreateManagerModal: FC<CreateManagerModalProps> = ({ isOpen, onClos
             onMouseDown={(e) => e.stopPropagation()}
           >
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-
                   <div className="flex flex-col">
                       <label htmlFor="manager-email" className="text-xl font-semibold text-gray-800">
                           Email
@@ -90,15 +73,19 @@ export const CreateManagerModal: FC<CreateManagerModalProps> = ({ isOpen, onClos
                             required: "Email is required",
                             pattern: {
                                 value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                message: "Please enter a valid email format"
-                            }
+                                message: "Please enter a valid email format",
+                            },
                         })}
                         className={`bg-gray-50 p-3 rounded mt-2 border outline-none focus:ring-2 focus:ring-green-400 transition-colors ${
-                          errors.email ? 'border-red-500' : 'border-gray-200'
+                          errors.email ? "border-red-500" : "border-gray-200"
                         }`}
                         placeholder="manager@example.com"
                       />
-                      {errors.email && <span className="text-red-500 text-xs mt-1 font-medium">{errors.email.message}</span>}
+                      {errors.email && (
+                        <span className="text-red-500 text-xs mt-1 font-medium">
+                            {errors.email.message}
+                        </span>
+                      )}
                   </div>
 
                   <div className="flex flex-col">
@@ -110,11 +97,15 @@ export const CreateManagerModal: FC<CreateManagerModalProps> = ({ isOpen, onClos
                         type="text"
                         {...register("name", { required: "Name is required" })}
                         className={`bg-gray-50 p-3 rounded mt-2 border outline-none focus:ring-2 focus:ring-green-400 transition-colors ${
-                          errors.name ? 'border-red-500' : 'border-gray-200'
+                          errors.name ? "border-red-500" : "border-gray-200"
                         }`}
                         placeholder="Name"
                       />
-                      {errors.name && <span className="text-red-500 text-xs mt-1 font-medium">{errors.name.message}</span>}
+                      {errors.name && (
+                        <span className="text-red-500 text-xs mt-1 font-medium">
+                            {errors.name.message}
+                        </span>
+                      )}
                   </div>
 
                   <div className="flex flex-col">
@@ -126,11 +117,15 @@ export const CreateManagerModal: FC<CreateManagerModalProps> = ({ isOpen, onClos
                         type="text"
                         {...register("surname", { required: "Surname is required" })}
                         className={`bg-gray-50 p-3 rounded mt-2 border outline-none focus:ring-2 focus:ring-green-400 transition-colors ${
-                          errors.surname ? 'border-red-500' : 'border-gray-200'
+                          errors.surname ? "border-red-500" : "border-gray-200"
                         }`}
                         placeholder="Surname"
                       />
-                      {errors.surname && <span className="text-red-500 text-xs mt-1 font-medium">{errors.surname.message}</span>}
+                      {errors.surname && (
+                        <span className="text-red-500 text-xs mt-1 font-medium">
+                            {errors.surname.message}
+                        </span>
+                      )}
                   </div>
 
                   {errors.root && (
@@ -155,7 +150,6 @@ export const CreateManagerModal: FC<CreateManagerModalProps> = ({ isOpen, onClos
                           {isSubmitting ? "Creating..." : "Create"}
                       </button>
                   </div>
-
               </form>
           </div>
       </div>

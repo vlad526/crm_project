@@ -56,14 +56,17 @@ export class EmailService {
       const { subject, template } = templateConfig;
 
       const mailOptions = {
-        from: `"No Reply <${this.senderEmail}>"`,
+        from: {
+          name: 'No Reply',
+          address: this.senderEmail,
+        },
         to: recipientEmail,
         subject,
         template,
         context: {
           ...templateContext,
           frontUrl:
-            this.configService.get<string>('APP_FRONT_URL') ||
+            this.configService.get<string>('app.frontUrl') ||
             'http://localhost:5173',
         },
       };

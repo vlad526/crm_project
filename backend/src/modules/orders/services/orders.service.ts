@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -24,6 +23,7 @@ import { IOrderRawStats } from '../interfaces/order-raw-stats.interface';
 import { UpdateOrderDto } from '../dto/req/update.order.dto';
 import { GroupEntity } from '../../../database/entities/group.entity';
 import * as ExcelJS from 'exceljs';
+import { assertOrderAccess } from '../../../common/helpers/order-access.helper';
 
 @Injectable()
 export class OrdersService {
@@ -298,13 +298,11 @@ export class OrdersService {
         }
 
         if (targetedOrder.manager) {
-          const isOwner =
-            Number(targetedOrder.manager.id) === Number(currentUser.id);
-          if (!isOwner) {
-            throw new ForbiddenException(
-              'This application is already assigned to a manager and cannot be edited',
-            );
-          }
+          assertOrderAccess(
+            targetedOrder,
+            currentUser,
+            'This application is already assigned to a manager and cannot be edited',
+          );
         }
 
         const effectiveSum =

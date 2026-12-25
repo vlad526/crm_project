@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { CreateCommentDto } from './models/create-comment.dto';
 import { UserEntity } from '../../database/entities/user.entity';
 import { CurrentUser } from '../../common/decorators/user.decorator';
@@ -12,15 +20,15 @@ export class CommentsController {
 
   @Post(':orderId/comments')
   addCommentToOrder(
-    @Param('orderId') orderId: string,
+    @Param('orderId', ParseIntPipe) orderId: number,
     @CurrentUser() user: UserEntity,
     @Body() dto: CreateCommentDto,
   ) {
-    return this.commentsService.addCommentToOrder(orderId, user, dto);
+    return this.commentsService.addCommentToOrder(String(orderId), user, dto);
   }
 
   @Get(':orderId/comments')
-  getCommentsByOrder(@Param('orderId') orderId: string) {
-    return this.commentsService.getCommentsByOrder(orderId);
+  getCommentsByOrder(@Param('orderId', ParseIntPipe) orderId: number) {
+    return this.commentsService.getCommentsByOrder(String(orderId));
   }
 }

@@ -3,9 +3,9 @@ import {
   IsEmail,
   IsEnum,
   IsInt,
-  IsNumber,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -51,6 +51,9 @@ export class UpdateOrderDto {
   @ValidateIf((_, value) => value !== null && value !== undefined)
   @IsString()
   @MaxLength(12)
+  @Matches(/^(\+)?[\d\s()+-]{1,12}$/, {
+    message: 'Please enter a valid phone number (up to 12 characters)',
+  })
   phone?: string | null;
 
   @ApiPropertyOptional()
@@ -113,6 +116,7 @@ export class UpdateOrderDto {
   @Transform(emptyToNull)
   @ValidateIf((_, value) => value !== null && value !== undefined)
   @IsInt()
+  @Min(1)
   group?: number | null;
 
   @IsOptional()

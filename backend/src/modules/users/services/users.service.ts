@@ -18,7 +18,6 @@ export class UsersService {
   async findById(managerId: number): Promise<UserEntity | null> {
     return await this.usersRepository.findOne({
       where: { id: managerId },
-      relations: ['orders'],
     });
   }
 

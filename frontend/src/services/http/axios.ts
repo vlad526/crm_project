@@ -1,7 +1,5 @@
-import { baseUrl } from "../../components/res_constants/info.ts";
-import { store } from "../../components/store/store.ts";
-import { authActions } from "../../slices/authSlice.ts";
 import axios from "axios";
+import { baseUrl } from "../../components/res_constants/info.ts";
 
 export const axiosInstance = axios.create({
   baseURL: baseUrl,
@@ -9,6 +7,20 @@ export const axiosInstance = axios.create({
     "Content-Type": "application/json",
   },
 });
+
+type AxiosInterceptorHandlers = {
+  onTokensUpdated: (tokens: { accessToken: string; refreshToken?: string }) => void;
+  onUnauthorized: () => void;
+};
+
+let interceptorHandlers: AxiosInterceptorHandlers = {
+  onTokensUpdated: () => {},
+  onUnauthorized: () => {},
+};
+
+export const setupAxiosInterceptors = (handlers: AxiosInterceptorHandlers) => {
+  interceptorHandlers = handlers;
+};
 
 axiosInstance.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
@@ -36,7 +48,9 @@ const performCrossTabRefresh = async (failedAccessToken?: string): Promise<strin
 
     const storedRefreshToken = localStorage.getItem("refreshToken");
     if (!storedRefreshToken) {
-      throw new Error("No refresh token");
+      const err = new Error("No refresh token") as Error & { isAuthInvalid?: boolean };
+      err.isAuthInvalid = true;
+      throw err;
     }
 
     const res = await axios.post(`${baseUrl}/auth/refresh`, {
@@ -48,7 +62,7 @@ const performCrossTabRefresh = async (failedAccessToken?: string): Promise<strin
     if (refreshToken) {
       localStorage.setItem("refreshToken", refreshToken);
     }
-    store.dispatch(authActions.setTokens({ accessToken, refreshToken }));
+    interceptorHandlers.onTokensUpdated({ accessToken, refreshToken });
     return accessToken;
   };
 
@@ -61,6 +75,10 @@ const performCrossTabRefresh = async (failedAccessToken?: string): Promise<strin
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
+    if (axios.isCancel(error) || error.code === "ERR_CANCELED") {
+      return Promise.reject(error);
+    }
+
     const originalRequest = error.config;
     const status = error.response?.status;
     const responseData = error.response?.data;
@@ -88,12 +106,32 @@ axiosInstance.interceptors.response.use(
           const newAccessToken = await refreshPromise;
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
           return axiosInstance(originalRequest);
-        } catch {
-          store.dispatch(authActions.logout());
-          if (window.location.pathname !== "/login") {
-            window.location.href = "/login";
+        } catch (refreshError: unknown) {
+          const refreshStatus = axios.isAxiosError(refreshError)
+            ? refreshError.response?.status
+            : undefined;
+          const isAuthInvalid =
+            refreshStatus === 401 ||
+            refreshStatus === 403 ||
+            Boolean((refreshError as { isAuthInvalid?: boolean })?.isAuthInvalid);
+
+          if (isAuthInvalid) {
+            interceptorHandlers.onUnauthorized();
+            if (window.location.pathname !== "/login") {
+              window.location.href = "/login";
+            }
+            return Promise.reject({
+              message: "Session expired",
+              statusCode: 401,
+              error: "Unauthorized",
+            });
           }
-          return Promise.reject("Session expired");
+
+          return Promise.reject({
+            message: "Network or server error. Please try again.",
+            statusCode: refreshStatus,
+            error: "Error",
+          });
         }
       }
     }
@@ -110,13 +148,17 @@ axiosInstance.interceptors.response.use(
         : error.message);
 
     if (status === 401 && !isAuthEndpoint && window.location.pathname !== "/login") {
-      store.dispatch(authActions.logout());
+      interceptorHandlers.onUnauthorized();
       window.location.href = "/login";
-      return Promise.reject("Session expired");
+      return Promise.reject({
+        message: "Session expired",
+        statusCode: 401,
+        error: "Unauthorized",
+      });
     }
 
     return Promise.reject({
-      message: message,
+      message,
       statusCode: status,
       error: responseData?.error || "Error",
     });

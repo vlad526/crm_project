@@ -3,10 +3,10 @@ import {
   Controller,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Query,
   UseGuards,
-  UsePipes,
   Res,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
@@ -18,12 +18,9 @@ import { UserRoleEnum } from '../../database/entities/enums/user-role.enum';
 import { ResponseOrderDto } from './dto/res/res.order.dto';
 import { OrdersQueryDto } from './dto/req/order.query.dto';
 import { CurrentUser } from '../../common/decorators/user.decorator';
-import { JoiValidationPipe } from '../../common/validators/joi-validation.pipe';
-
 import { UpdateOrderDto } from './dto/req/update.order.dto';
 import { UserEntity } from '../../database/entities/user.entity';
 import type { Response } from 'express';
-import { editOrderSchema } from '../../common/validators/order.validator';
 
 @UseGuards(AuthGuard('jwt'), RolesGuard)
 @ApiTags('Orders')
@@ -58,12 +55,11 @@ export class OrdersController {
 
   @Roles(UserRoleEnum.ADMIN, UserRoleEnum.MANAGER)
   @Patch(':id')
-  @UsePipes(new JoiValidationPipe(editOrderSchema))
   update(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateOrderDto: UpdateOrderDto,
     @CurrentUser() user: UserEntity,
   ): Promise<ResponseOrderDto> {
-    return this.ordersService.update(id, user, updateOrderDto);
+    return this.ordersService.update(String(id), user, updateOrderDto);
   }
 }

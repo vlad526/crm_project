@@ -9,7 +9,7 @@ import {
 import { UsersRepository } from '../../../repository/services/users.repository';
 import { JwtService } from '@nestjs/jwt';
 import { InjectEntityManager } from '@nestjs/typeorm';
-import { EntityManager } from 'typeorm';
+import { EntityManager, LessThan } from 'typeorm';
 import { LoginReqDto } from '../dto/req/login.req.dto';
 import { UserEntity } from '../../../database/entities/user.entity';
 import { TokenEntity } from '../../../database/entities/token.entity';
@@ -266,7 +266,10 @@ export class AuthService {
     jti: string,
   ): Promise<void> {
     const tokenRepository = manager.getRepository(TokenEntity);
-
+    await tokenRepository.delete({
+      userId: user.id,
+      refreshTokenExpiresAt: LessThan(new Date()),
+    });
     const tokenEntity = tokenRepository.create({
       accessToken: accessToken,
       refreshToken: refreshToken,

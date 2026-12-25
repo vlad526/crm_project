@@ -8,7 +8,7 @@ import {
 } from "../services/api.service.tsx";
 import type { ILoginData } from "../models/interfaces/ILogin/ILoginData.ts";
 import type { IUser } from "../models/interfaces/IUser/IUser.ts";
-import { getErrorMessage } from "../utils/mapError.ts";
+import { getErrorMessage, getErrorStatus } from "../utils/mapError.ts";
 
 type AuthState = {
   me: IUser | null;
@@ -30,71 +30,66 @@ export const login = createAsyncThunk<
   { accessToken: string; refreshToken: string },
   ILoginData,
   { rejectValue: string }
->(
-  "auth/login",
-  async (data: ILoginData, { rejectWithValue }) => {
-    try {
-      const response = await loginRequest(data);
+>("auth/login", async (data: ILoginData, { rejectWithValue }) => {
+  try {
+    const response = await loginRequest(data);
 
-      if (!response.accessToken) {
-        return rejectWithValue("No token returned from server");
-      }
-
-      localStorage.setItem("token", response.accessToken);
-      if (response.refreshToken) {
-        localStorage.setItem("refreshToken", response.refreshToken);
-      }
-
-      return {
-        accessToken: response.accessToken,
-        refreshToken: response.refreshToken,
-      };
-    } catch (error) {
-      return rejectWithValue(getErrorMessage(error));
+    if (!response.accessToken) {
+      return rejectWithValue("No token returned from server");
     }
-  }
-);
 
-export const fetchMe = createAsyncThunk<IUser, void, { rejectValue: string }>(
-  "auth/fetchMe",
-  async (_, { rejectWithValue }) => {
-    try {
-      return await getMeRequest();
-    } catch (error) {
-      return rejectWithValue(getErrorMessage(error));
+    localStorage.setItem("token", response.accessToken);
+    if (response.refreshToken) {
+      localStorage.setItem("refreshToken", response.refreshToken);
     }
+
+    return {
+      accessToken: response.accessToken,
+      refreshToken: response.refreshToken,
+    };
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error, "Incorrect login or password"));
   }
-);
+});
+
+export const fetchMe = createAsyncThunk<
+  IUser,
+  void,
+  { rejectValue: { message: string; statusCode?: number } }
+>("auth/fetchMe", async (_, { rejectWithValue }) => {
+  try {
+    return await getMeRequest();
+  } catch (error) {
+    return rejectWithValue({
+      message: getErrorMessage(error, "Failed to load user profile"),
+      statusCode: getErrorStatus(error),
+    });
+  }
+});
 
 export const activateAccount = createAsyncThunk<
   void,
   { token: string; password: string },
   { rejectValue: string }
->(
-  "auth/activateAccount",
-  async ({ token, password }, { rejectWithValue }) => {
-    try {
-      await activateUserAccount({ token, password });
-    } catch (error: unknown) {
-      return rejectWithValue(getErrorMessage(error));
-    }
+>("auth/activateAccount", async ({ token, password }, { rejectWithValue }) => {
+  try {
+    await activateUserAccount({ token, password });
+  } catch (error: unknown) {
+    return rejectWithValue(getErrorMessage(error, "Failed to activate account"));
   }
-);
+});
 
 export const resetPassword = createAsyncThunk<
   void,
   { token: string; password: string },
   { rejectValue: string }
->(
-  "auth/resetPassword",
-  async ({ token, password }, { rejectWithValue }) => {
-    try {
-      await resetUserPassword({ token, password });
-    } catch (error: unknown) {
-      return rejectWithValue(getErrorMessage(error));
-    }
+>("auth/resetPassword", async ({ token, password }, { rejectWithValue }) => {
+  try {
+    await resetUserPassword({ token, password });
+  } catch (error: unknown) {
+    return rejectWithValue(getErrorMessage(error, "Failed to reset password"));
   }
-);
+});
 
 const authSlice = createSlice({
   name: "auth",
@@ -127,7 +122,6 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // login
       .addCase(login.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -148,7 +142,6 @@ const authSlice = createSlice({
         state.error = action.payload ?? "Incorrect login or password";
       })
 
-      // fetchMe
       .addCase(fetchMe.pending, (state) => {
         state.loading = true;
       })
@@ -159,15 +152,17 @@ const authSlice = createSlice({
       })
       .addCase(fetchMe.rejected, (state, action) => {
         state.loading = false;
-        state.token = null;
-        state.refreshToken = null;
-        state.me = null;
-        localStorage.removeItem("token");
-        localStorage.removeItem("refreshToken");
-        state.error = action.payload ?? "Session expired";
+        const statusCode = action.payload?.statusCode;
+        if (statusCode === 401 || statusCode === 403) {
+          state.token = null;
+          state.refreshToken = null;
+          state.me = null;
+          localStorage.removeItem("token");
+          localStorage.removeItem("refreshToken");
+        }
+        state.error = action.payload?.message ?? "Failed to load user profile";
       })
 
-      // activateAccount
       .addCase(activateAccount.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -180,7 +175,6 @@ const authSlice = createSlice({
         state.error = action.payload ?? "Failed to activate account";
       })
 
-      // resetPassword
       .addCase(resetPassword.pending, (state) => {
         state.loading = true;
         state.error = null;
