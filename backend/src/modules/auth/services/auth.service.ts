@@ -160,6 +160,7 @@ export class AuthService {
         'isBanned',
         'actionToken',
       ],
+
     });
 
     if (!user) {
